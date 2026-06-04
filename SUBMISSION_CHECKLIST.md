@@ -15,7 +15,7 @@ From [PROJECT.md](PROJECT.md) section 18.
 - [x] Local workflow with Ollama Cloud LLM
 - [x] `docker compose up` — all 5 services healthy; OutfitRecommender uses HTTP to peer agents
 - [x] `kubectl get agents,mcpservers -n kagent` — all Running
-- [x] `kagent invoke` with trend-analyst (MCP `get_trends` + LLM response)
+- [x] `kagent invoke` with trend-analyst, inventory-manager (MCP tools + LLM)
 
 ## Submission (you handle)
 
@@ -24,11 +24,15 @@ From [PROJECT.md](PROJECT.md) section 18.
 
 ### Publish to GitHub
 
+1. Create an empty repo on GitHub (e.g. `style-sync-ai`), **do not** add README/license (already in project).
+2. Then:
+
 ```bash
-gh auth login   # one-time, if not logged in
-gh repo create style-sync-ai --public --source=. --remote=origin --push
+git remote add origin https://github.com/YOUR_USERNAME/style-sync-ai.git
+git branch -M main
+git push -u origin main
 ```
 
-Repo is already initialized and committed locally.
+Local repo has 2 commits on `master` (rename to `main` if you prefer).
 
 Ensure `.env` is not committed (listed in `.gitignore`).
