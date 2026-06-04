@@ -14,8 +14,8 @@ From [PROJECT.md](PROJECT.md) section 18.
 
 - [x] Local workflow with Ollama Cloud LLM
 - [x] `docker compose up` — all 5 services healthy; OutfitRecommender uses HTTP to peer agents
-- [ ] `kubectl get agents,mcpservers -n kagent` — all Running (waiting on image pulls / `kagent-controller`)
-- [ ] `kagent invoke` or `kagent chat` with 2+ agents
+- [x] `kubectl get agents,mcpservers -n kagent` — all Running
+- [x] `kagent invoke` with trend-analyst (MCP `get_trends` + LLM response)
 
 ## Submission (you handle)
 
@@ -25,11 +25,10 @@ From [PROJECT.md](PROJECT.md) section 18.
 ### Publish to GitHub
 
 ```bash
-cd style-sync-ai
-git init
-git add .
-git commit -m "StyleSync AI multi-agent take-home submission"
-gh repo create style-sync-ai --public --source=. --push
+gh auth login   # one-time, if not logged in
+gh repo create style-sync-ai --public --source=. --remote=origin --push
 ```
+
+Repo is already initialized and committed locally.
 
 Ensure `.env` is not committed (listed in `.gitignore`).

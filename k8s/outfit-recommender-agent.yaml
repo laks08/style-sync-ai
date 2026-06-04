@@ -7,6 +7,13 @@ spec:
   description: "Recommends outfits by orchestrating trend and inventory agents"
   declarative:
     modelConfig: ollama-cloud-config
+    deployment:
+      env:
+        - name: OLLAMA_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: ollama-api-key
+              key: apiKey
     systemMessage: |
       You are the lead stylist at StyleSync AI.
       Use the trend-analyst agent to get current trends, then use the inventory-manager

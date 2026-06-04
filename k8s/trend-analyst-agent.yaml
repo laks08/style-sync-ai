@@ -7,6 +7,13 @@ spec:
   description: "Analyses fashion trends for StyleSync AI"
   declarative:
     modelConfig: ollama-cloud-config
+    deployment:
+      env:
+        - name: OLLAMA_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: ollama-api-key
+              key: apiKey
     systemMessage: |
       You are a fashion trend analyst for StyleSync AI.
       Use your tools to return trending styles, colors, and keywords for a given product category.
