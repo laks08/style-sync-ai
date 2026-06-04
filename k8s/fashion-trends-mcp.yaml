@@ -1,0 +1,12 @@
+apiVersion: kagent.dev/v1alpha1
+kind: MCPServer
+metadata:
+  name: fashion-trends-mcp
+  namespace: kagent
+spec:
+  transportType: stdio
+  deployment:
+    image: fashion-trends-mcp:latest
+    imagePullPolicy: IfNotPresent
+    cmd: python
+    args: ["src/main.py"]

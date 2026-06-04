@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  trend-analyst:
+    build:
+      context: ..
+      dockerfile: docker/trend_analyst.Dockerfile
+    ports: ["8001:8001"]
+    env_file:
+      - ../.env
+    networks: [stylsync-net]
+
+  inventory-manager:
+    build:
+      context: ..
+      dockerfile: docker/inventory_manager.Dockerfile
+    ports: ["8002:8002"]
+    env_file:
+      - ../.env
+    networks: [stylsync-net]
+
+  outfit-recommender:
+    build:
+      context: ..
+      dockerfile: docker/outfit_recommender.Dockerfile
+    ports: ["8003:8003"]
+    env_file:
+      - ../.env
+    environment:
+      TREND_ANALYST_URL: http://trend-analyst:8001
+      INVENTORY_URL: http://inventory-manager:8002
+    depends_on: [trend-analyst, inventory-manager]
+    networks: [stylsync-net]
+
+  customer-support:
+    build:
+      context: ..
+      dockerfile: docker/customer_support.Dockerfile
+    ports: ["8004:8004"]
+    env_file:
+      - ../.env
+    networks: [stylsync-net]
+
+  marketing-copywriter:
+    build:
+      context: ..
+      dockerfile: docker/marketing_copywriter.Dockerfile
+    ports: ["8005:8005"]
+    env_file:
+      - ../.env
+    depends_on: [outfit-recommender]
+    networks: [stylsync-net]
+
+networks:
+  stylsync-net:
+    driver: bridge

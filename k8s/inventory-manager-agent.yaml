@@ -1,0 +1,22 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: inventory-manager
+  namespace: kagent
+spec:
+  description: "Manages product inventory for StyleSync AI"
+  declarative:
+    modelConfig: ollama-cloud-config
+    systemMessage: |
+      You are an inventory manager for StyleSync AI.
+      Use your tools to look up SKUs, check stock levels, and retrieve prices.
+      Always verify stock before confirming availability to customers.
+    tools:
+      - type: McpServer
+        mcpServer:
+          name: inventory-mcp
+          kind: MCPServer
+          toolNames:
+            - lookup_sku
+            - check_stock
+            - get_price

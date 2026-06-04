@@ -1,0 +1,12 @@
+apiVersion: kagent.dev/v1alpha2
+kind: ModelConfig
+metadata:
+  name: ollama-cloud-config
+  namespace: kagent
+spec:
+  provider: Ollama
+  model: gpt-oss:120b
+  apiKeySecret: ollama-api-key
+  apiKeySecretKey: apiKey
+  ollama:
+    host: https://ollama.com

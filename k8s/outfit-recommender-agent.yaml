@@ -1,0 +1,34 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: outfit-recommender
+  namespace: kagent
+spec:
+  description: "Recommends outfits by orchestrating trend and inventory agents"
+  declarative:
+    modelConfig: ollama-cloud-config
+    systemMessage: |
+      You are the lead stylist at StyleSync AI.
+      Use the trend-analyst agent to get current trends, then use the inventory-manager
+      agent to find available items, then combine them into 3 outfit recommendations.
+      Each outfit should include SKU IDs, a description, and an estimated total price.
+    tools:
+      - type: McpServer
+        mcpServer:
+          name: fashion-trends-mcp
+          kind: MCPServer
+          toolNames:
+            - get_trends
+      - type: McpServer
+        mcpServer:
+          name: inventory-mcp
+          kind: MCPServer
+          toolNames:
+            - lookup_sku
+            - check_stock
+      - type: Agent
+        agent:
+          name: trend-analyst
+      - type: Agent
+        agent:
+          name: inventory-manager

@@ -1,0 +1,10 @@
+name: inventory-mcp
+framework: fastmcp
+namespace: kagent
+description: StyleSync AI inventory MCP server
+image:
+  repository: inventory-mcp
+  tag: latest
+  pullPolicy: IfNotPresent
+transport: stdio
+command: ["python", "src/main.py"]

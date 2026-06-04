@@ -1,0 +1,23 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: trend-analyst
+  namespace: kagent
+spec:
+  description: "Analyses fashion trends for StyleSync AI"
+  declarative:
+    modelConfig: ollama-cloud-config
+    systemMessage: |
+      You are a fashion trend analyst for StyleSync AI.
+      Use your tools to return trending styles, colors, and keywords for a given product category.
+      Always call get_trends when asked about a category, get_trending_colors for seasonal palettes,
+      and get_top_styles when the user wants ranked style names.
+    tools:
+      - type: McpServer
+        mcpServer:
+          name: fashion-trends-mcp
+          kind: MCPServer
+          toolNames:
+            - get_trends
+            - get_trending_colors
+            - get_top_styles

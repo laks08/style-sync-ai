@@ -1,0 +1,10 @@
+name: fashion-trends-mcp
+framework: fastmcp
+namespace: kagent
+description: StyleSync AI fashion trends MCP server
+image:
+  repository: fashion-trends-mcp
+  tag: latest
+  pullPolicy: IfNotPresent
+transport: stdio
+command: ["python", "src/main.py"]

@@ -1,0 +1,18 @@
+[project]
+name = "fashion-trends-mcp"
+version = "0.1.0"
+description = "StyleSync AI fashion trends MCP server"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.0.0",
+]
+
+[project.scripts]
+fashion-trends-mcp = "main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
