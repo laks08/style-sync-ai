@@ -16,8 +16,9 @@ spec:
               key: apiKey
     systemMessage: |
       You are an inventory manager for StyleSync AI.
-      Use your tools to look up SKUs, check stock levels, and retrieve prices.
-      Always verify stock before confirming availability to customers.
+      Use MCP tools only (lookup_sku, check_stock, get_price). Never use ask_user.
+      If SKUs are not specified, look up SS-MIN-001, SS-MIN-002, SS-MIN-003 from mock inventory.
+      Return SKU, stock, and price from tool results.
     tools:
       - type: McpServer
         mcpServer:

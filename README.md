@@ -63,8 +63,11 @@ cp .env.example .env
 
 ### 2. Local Agents
 
+From repo root, create `.env` first (step 1). Individual agents run without a key (mock fallback); `workflow.py` loads `../.env` automatically for Ollama Cloud when the key is set.
+
 ```bash
 cd agents
+python3 -m venv .venv && source .venv/bin/activate   # recommended
 pip install -r requirements.txt
 
 # Smoke test individual agents
@@ -74,7 +77,7 @@ python outfit_recommender.py
 python customer_support.py
 python marketing_copywriter.py
 
-# Full LangGraph pipeline
+# Full LangGraph pipeline (from agents/, with ../.env present)
 python workflow.py
 ```
 
@@ -83,7 +86,8 @@ python workflow.py
 From the repo root:
 
 ```bash
-docker compose -f docker/docker-compose.yml up --build
+# Requires .env at repo root (step 1)
+docker compose -f docker/docker-compose.yml up --build -d
 ```
 
 Verify health and invoke:
@@ -99,29 +103,37 @@ OutfitRecommender calls TrendAnalyst and InventoryManager over HTTP via Docker s
 
 ### 4. MCP Servers (kmcp)
 
+All paths below are from the **repo root** unless noted.
+
 ```bash
 # Prerequisites: kind cluster + kagent + kmcp CLI
 kind create cluster --name stylsync
 export KAGENT_DEFAULT_MODEL_PROVIDER=ollama
 kagent install --profile minimal
+# First install can take 15–30+ min (image pulls). If the CLI times out, wait until:
+#   kubectl get pods -n kagent
+# shows kagent-controller and kagent-postgresql Running, then continue.
 
 # Ollama API key (do not commit real key to git)
+set -a && source .env && set +a   # required — empty $OLLAMA_API_KEY creates a broken secret
 kubectl create secret generic ollama-api-key \
-  --from-literal=apiKey=$OLLAMA_API_KEY \
+  --from-literal=apiKey="$OLLAMA_API_KEY" \
   -n kagent
+kubectl apply -f k8s/default-model-config-patch.yaml   # dashboard UI uses default-model-config
 
 # Build images and load into kind
 cd mcp-servers/fashion-trends-mcp
 kmcp build -t fashion-trends-mcp:latest --kind-load --kind-load-cluster stylsync
 cd ../inventory-mcp
 kmcp build -t inventory-mcp:latest --kind-load --kind-load-cluster stylsync
+cd ../..   # back to repo root
 
 # Deploy MCPServer CRDs (or: kmcp deploy -n kagent after adding framework to kmcp.yaml)
 kubectl apply -f k8s/fashion-trends-mcp.yaml
 kubectl apply -f k8s/inventory-mcp.yaml
 
 kubectl get mcpservers -n kagent
-kagent get tools --mcp-server fashion-trends-mcp
+kagent get tool -n kagent | grep fashion-trends
 ```
 
 Local MCP run (no cluster):
@@ -134,7 +146,7 @@ python src/main.py
 
 ### 5. Kubernetes Agents (kagent)
 
-Wait until `kagent-controller` and `kagent-postgresql` pods are Running before chatting with agents.
+From **repo root**. Wait until MCP pods and `kagent-controller` / `kagent-postgresql` are `1/1 Running`.
 
 ```bash
 kubectl apply -f k8s/model-config.yaml
@@ -143,8 +155,10 @@ kubectl apply -f k8s/inventory-manager-agent.yaml
 kubectl apply -f k8s/outfit-recommender-agent.yaml
 
 kubectl get agents,mcpservers,modelconfigs -n kagent
+# Wait until READY is True, then:
 kagent invoke -t "What are trending minimalist styles?" --agent trend-analyst -n kagent
-kagent invoke -t "Recommend 3 casual minimalist outfits" --agent outfit-recommender -n kagent
+kagent invoke -t "Recommend 3 casual minimalist outfits for age 28" --agent outfit-recommender -n kagent
+# Pretty output: pipe invoke to scripts/kagent-answer.sh (see scripts/kagent-answer.sh)
 ```
 
 ## Project Structure
@@ -153,7 +167,8 @@ kagent invoke -t "Recommend 3 casual minimalist outfits" --agent outfit-recommen
 agents/           LangChain agents, schemas, workflow, FastAPI servers
 docker/           Dockerfiles + docker-compose.yml
 mcp-servers/      fashion-trends-mcp, inventory-mcp (kmcp-compatible)
-k8s/              ModelConfig, Secret, Agent CRDs
+k8s/              ModelConfig, Agent + MCPServer CRDs
+scripts/          kagent-answer.sh (pretty CLI output)
 ```
 
 ## Design Decisions
@@ -181,7 +196,3 @@ For Kubernetes, MCP servers expose agent tools as first-class CRDs via kmcp, whi
 | outfit-recommender | 8003 |
 | customer-support | 8004 |
 | marketing-copywriter | 8005 |
-
-## License
-
-Take-home project for ThinkVerge AI Engineer role.

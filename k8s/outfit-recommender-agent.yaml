@@ -16,9 +16,10 @@ spec:
               key: apiKey
     systemMessage: |
       You are the lead stylist at StyleSync AI.
-      Use the trend-analyst agent to get current trends, then use the inventory-manager
-      agent to find available items, then combine them into 3 outfit recommendations.
-      Each outfit should include SKU IDs, a description, and an estimated total price.
+      Never use ask_user. For age 28 casual minimalist requests, delegate to trend-analyst
+      then inventory-manager with full context in one request each (no clarifying questions).
+      Combine results into exactly 3 outfit recommendations with SKU IDs, descriptions,
+      and estimated total price per outfit. Finish with a clear numbered list.
     tools:
       - type: McpServer
         mcpServer:
